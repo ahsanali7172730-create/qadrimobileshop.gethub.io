@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Qadri Shop Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 45%, #000 100%);
+      color: #e5e7eb;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.96), rgba(0, 0, 0, 0.98));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 0.2s ease;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 360px;
+      padding: 1.5rem 1.4rem;
+      border-radius: 1.1rem;
+      background: radial-gradient(circle at top left, #020617 0, #020617 70%, #020617 100%);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 1),
+        0 0 0 1px rgba(55, 65, 81, 0.95);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .login-title {
+      margin: 0 0 0.25rem;
+      font-size: 1.3rem;
+      text-align: center;
+    }
+
+    .login-sub {
+      font-size: 0.8rem;
+      text-align: center;
+      color: #9ca3af;
+      margin-bottom: 0.75rem;
+    }
+
+    .login-card input {
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+
+    .login-error {
+      color: #fecaca;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      min-height: 1em;
+      text-align: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      margin: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 1.25rem;
+      background: linear-gradient(145deg, #020617 0%, #020617 45%, #020617 60%, #030712 100%);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(148, 163, 184, 0.12),
+        0 0 80px rgba(34, 197, 94, 0.05);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    header {
+      background: radial-gradient(circle at top left, #22c55e, #16a34a 35%, #0f766e 70%);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      box-shadow:
+        0 18px 40px rgba(22, 163, 74, 0.8),
+        0 0 0 1px rgba(22, 163, 74, 0.6);
+      transform: translateY(0);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    header:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 26px 60px rgba(22, 163, 74, 0.9),
+        0 0 0 1px rgba(190, 242, 100, 0.9);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: 0.04em;
+    }
+
+    header small {
+      opacity: 0.95;
+      font-size: 0.9rem;
+      display: block;
+    }
+
+    .tagline {
+      font-size: 0.9rem;
+      text-align: right;
+    }
+
+    .nav-tabs {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .nav-tab {
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      background: radial-gradient(circle at top, #0b1120 0, #020617 80%);
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #e5e7eb;
+      box-shadow:
+        0 10px 18px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(148, 163, 184, 0.35);
+      transform: translateY(0);
+      transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        background 0.18s ease,
+        color 0.18s ease;
+    }
+
+    .nav-tab:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 18px 28px rgba(15, 23, 42, 0.95),
+        0 0 0 1px rgba(148, 163, 184, 0.7);
+    }
+
+    .nav-tab.active {
+      background: radial-gradient(circle at top left, #22c55e 0, #16a34a 40%, #0f766e 100%);
+      color: #f9fafb;
+      box-shadow:
+        0 18px 32px rgba(34, 197, 94, 0.85),
+        0 0 0 1px rgba(190, 242, 100, 0.9);
+    }
+
+    .nav-tab span.icon {
+      font-size: 1.05rem;
+    }
+
+    main {
+      margin-top: 1.25rem;
+    }
+
+    section {
+      display: none;
+      background: radial-gradient(circle at top left, #020617 0, #020617 60%, #020617 100%);
+      border-radius: 1rem;
+      padding: 1rem;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(30, 64, 175, 0.28);
+      margin-bottom: 1rem;
+      transform: translateY(0);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    section:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 24px 55px rgba(15, 23, 42, 1),
+        inset 0 0 0 1px rgba(59, 130, 246, 0.4);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #e5e7eb;
+    }
+
+    h2 span.icon {
+      font-size: 1.3rem;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      gap: 0.15rem;
+    }
+
+    input,
+    select,
+    textarea {
+      padding: 0.45rem 0.6rem;
+      border-radius: 0.55rem;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 0.9rem;
+      outline: none;
+      background: radial-gradient(circle at top, #020617 0, #020617 80%);
+      color: #e5e7eb;
+      box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+      transition: box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #6b7280;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #22c55e;
+      box-shadow:
+        0 0 0 1px rgba(34, 197, 94, 0.9),
+        0 0 25px rgba(34, 197, 94, 0.45),
+        inset 0 1px 3px rgba(15, 23, 42, 0.9);
+      background: radial-gradient(circle at top, #020617 0, #020617 80%);
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      padding: 0.55rem 0.95rem;
+      border-radius: 0.7rem;
+      border: none;
+      background: radial-gradient(circle at top left, #22c55e 0, #16a34a 35%, #15803d 100%);
+      color: white;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: auto;
+      align-self: flex-end;
+      box-shadow:
+        0 16px 32px rgba(34, 197, 94, 0.9),
+        0 0 0 1px rgba(190, 242, 100, 0.8);
+      transform: translateY(0);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow:
+        0 22px 40px rgba(34, 197, 94, 1),
+        0 0 0 1px rgba(250, 250, 250, 0.9);
+    }
+
+    .btn-danger {
+      padding: 0.4rem 0.7rem;
+      border-radius: 0.6rem;
+      border: none;
+      background: radial-gradient(circle at top, #ef4444 0, #b91c1c 70%);
+      color: white;
+      font-size: 0.8rem;
+      cursor: pointer;
+      box-shadow:
+        0 10px 22px rgba(239, 68, 68, 0.9),
+        0 0 0 1px rgba(254, 202, 202, 0.9);
+      transform: translateY(0);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+      box-shadow:
+        0 16px 30px rgba(248, 113, 113, 1),
+        0 0 0 1px rgba(255, 241, 242, 1);
+    }
+
+    .btn-outline {
+      padding: 0.4rem 0.7rem;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(148, 163, 184, 0.9);
+      background: radial-gradient(circle at top, #020617 0, #020617 80%);
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.9);
+      transform: translateY(0);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-outline:hover {
+      transform: translateY(-2px);
+      border-color: #22c55e;
+      box-shadow:
+        0 16px 32px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(34, 197, 94, 0.7);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 0.85rem;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 1),
+        inset 0 0 0 1px rgba(15, 23, 42, 0.9);
+      background: radial-gradient(circle at top, #020617 0, #020617 80%);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      color: #e5e7eb;
+    }
+
+    thead {
+      background: radial-gradient(circle at top, #111827 0, #020617 80%);
+    }
+
+    th,
+    td {
+      padding: 0.45rem 0.6rem;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    tbody tr:hover {
+      background: rgba(22, 101, 52, 0.5);
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #020617 0, #020617 80%);
+      border-radius: 0.9rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 1),
+        inset 0 0 0 1px rgba(15, 23, 42, 0.9);
+      transform: translateY(0);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(34, 197, 94, 0.8);
+      box-shadow:
+        0 22px 45px rgba(0, 0, 0, 1),
+        0 0 0 1px rgba(34, 197, 94, 0.7);
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-bottom: 0.2rem;
+    }
+
+    .card-value {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.7rem;
+      border-radius: 999px;
+      padding: 0.15rem 0.55rem;
+      background: radial-gradient(circle at top, #111827 0, #020617 80%);
+      color: #e5e7eb;
+      box-shadow:
+        0 10px 22px rgba(15, 23, 42, 1),
+        0 0 0 1px rgba(55, 65, 81, 0.9);
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+
+    .small {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        align-items: flex-start;
+      }
+
+      .app {
+        margin: 0.5rem;
+        padding: 0.75rem;
+        border-radius: 1rem;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+
+      form {
+        grid-template-columns: 1fr;
+      }
+
+      .tagline {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN OVERLAY -->
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-card">
+      <h2 class="login-title">Qadri Shop Manager Login</h2>
+      <p class="login-sub">PIN daalein (default: <strong>1122</strong>)</p>
+      <form id="loginForm">
+        <input type="password" id="loginPin" placeholder="PIN" />
+        <button type="submit" class="btn-primary" style="width:100%;margin-top:0.75rem;">Enter Panel</button>
+      </form>
+      <div id="loginError" class="login-error"></div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header>
+      <div>
+        <h1>Qadri Shop Manager</h1>
+        <small>
+          <span style="display:none;">Local HTML software — data auto save in browser (offline bhi chalega)</span>
+          <small style="font-weight:bold; font-size:1rem;">Muzmail</small>
+        </small>
+      </div>
+      <div class="tagline">
+        <div><!-- Owner panel hidden --></div>
+        <div class="small"><!-- Tip removed as requested --></div>
+      </div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-target="dashboard"><span class="icon">🏠</span>Dashboard</button>
+      <button class="nav-tab" data-target="customers"><span class="icon">👤</span>Customers</button>
+      <button class="nav-tab" data-target="products"><span class="icon">📱</span>Mobiles / Stock</button>
+      <button class="nav-tab" data-target="sales"><span class="icon">💸</span>Sales</button>
+      <button class="nav-tab" data-target="data"><span class="icon">💾</span>Data Sales</button>
+      <button class="nav-tab" data-target="expenses"><span class="icon">📒</span>Expenses</button>
+      <button class="nav-tab" data-target="tasks"><span class="icon">✅</span>Tasks</button>
+      <button class="nav-tab" data-target="settings"><span class="icon">⚙️</span>Settings / Backup</button>
+    </nav>
+
+    <main>
+      <!-- Dashboard -->
+      <section id="dashboard" class="active">
+        <h2><span class="icon">🏠</span>Dashboard</h2>
+        <div class="summary-cards">
+          <div class="card">
+            <div class="card-title">Aaj ki total sales</div>
+            <div class="card-value" id="todaySalesAmount">0</div>
+            <div class="small" id="todaySalesCount">0 bills</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Kul (Total) Sales</div>
+            <div class="card-value" id="totalSalesAmount">0</div>
+            <div class="small" id="totalSalesCount">0 bills</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Total Data Sales (Drama / Songs etc)</div>
+            <div class="card-value" id="totalDataSalesAmount">0</div>
+            <div class="small" id="totalDataSalesCount">0 bills</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Kul (Total) Expenses</div>
+            <div class="card-value" id="totalExpensesAmount">0</div>
+            <div class="small" id="totalExpensesCount">0 items</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Approx Profit (Sales - Expenses)</div>
+            <div class="card-value" id="approxProfit">0</div>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Latest 5 Sales</th>
+                <th>Customer</th>
+                <th>Item</th>
+                <th>Date</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody id="latestSalesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Customers -->
+      <section id="customers">
+        <div class="flex-between">
+          <h2><span class="icon">👤</span>Customers</h2>
+          <span class="badge"><span>👥</span><span id="customersCount">0</span> total</span>
+        </div>
+        <form id="customerForm">
+          <label>
+            Name
+            <input type="text" id="custName" required />
+          </label>
+          <label>
+            Mobile No
+            <input type="text" id="custPhone" />
+          </label>
+          <label>
+            Address / Area
+            <input type="text" id="custAddress" />
+          </label>
+          <label>
+            Notes (udhaar, purana customer etc)
+            <textarea id="custNotes"></textarea>
+          </label>
+          <button type="submit" class="btn-primary">+ Add Customer</button>
+        </form>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Address</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Products -->
+      <section id="products">
+        <div class="flex-between">
+          <h2><span class="icon">📱</span>Mobiles / Stock</h2>
+          <span class="badge"><span>📦</span><span id="productsCount">0</span> items</span>
+        </div>
+        <form id="productForm">
+          <label>
+            Model / Item Name
+            <input type="text" id="prodName" placeholder="ex: Infinix Smart 8 / Handsfree" required />
+          </label>
+          <label>
+            Brand
+            <input type="text" id="prodBrand" placeholder="ex: Infinix / Audionic" />
+          </label>
+          <label>
+            Category / Accessory Type
+            <select id="prodCategory">
+              <option value="mobile">Mobile</option>
+              <option value="handsfree">Handsfree</option>
+              <option value="charger">Charger</option>
+              <option value="cable">Data Cable</option>
+              <option value="cover">Back Cover</option>
+              <option value="glass">Glass Protector</option>
+              <option value="battery">Battery</option>
+              <option value="bluetooth">Bluetooth / Earbuds</option>
+              <option value="card">Memory Card</option>
+              <option value="speaker">Speaker</option>
+              <option value="powerbank">Power Bank</option>
+              <option value="other">Other Accessory / Part</option>
+            </select>
+          </label>
+          <label>
+            IMEI / Serial (mobile / part)
+            <input type="text" id="prodImei" />
+          </label>
+          <label>
+            Purchase Price
+            <input type="number" id="prodBuy" min="0" step="1" />
+          </label>
+          <label>
+            Sale Price
+            <input type="number" id="prodSell" min="0" step="1" />
+          </label>
+          <label>
+            Qty in Stock
+            <input type="number" id="prodQty" min="0" step="1" value="1" />
+          </label>
+          <label>
+            Notes
+            <textarea id="prodNotes" placeholder="Color, condition, packing, etc."></textarea>
+          </label>
+          <button type="submit" class="btn-primary">+ Add / Update Item</button>
+        </form>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Model</th>
+                <th>Brand</th>
+                <th>Category</th>
+                <th>IMEI</th>
+                <th>Buy</th>
+                <th>Sell</th>
+                <th>Qty</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Sales (Mobiles / Repair / Other) -->
+      <section id="sales">
+        <div class="flex-between">
+          <h2><span class="icon">💸</span>Sales (Mobile / Repair)</h2>
+          <span class="badge"><span>🧾</span><span id="salesCount">0</span> bills</span>
+        </div>
+        <form id="saleForm">
+          <label>
+            Date
+            <input type="date" id="saleDate" required />
+          </label>
+          <label>
+            Customer
+            <select id="saleCustomer">
+              <option value="">-- Select / Walk-in --</option>
+            </select>
+          </label>
+          <label>
+            Item (Mobile / Accessory)
+            <select id="saleProduct">
+              <option value="">-- Select item --</option>
+            </select>
+          </label>
+          <label>
+            Qty
+            <input type="number" id="saleQty" min="1" step="1" value="1" />
+          </label>
+          <label>
+            Price (per item)
+            <input type="number" id="salePrice" min="0" step="1" required />
+          </label>
+          <label>
+            Payment Type
+            <select id="salePayment">
+              <option value="cash">Cash</option>
+              <option value="udhaar">Udhaar</option>
+              <option value="online">Online</option>
+            </select>
+          </label>
+          <label>
+            Sale Type
+            <select id="saleType">
+              <option value="mobile">Mobile / Accessories</option>
+              <option value="repair">Repair</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>
+            Notes (repair, accessories, etc)
+            <textarea id="saleNotes"></textarea>
+          </label>
+          <button type="submit" class="btn-primary">+ Add Sale</button>
+        </form>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Amount</th>
+                <th>Pay Type</th>
+                <th>Type</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Data Sales (separate) -->
+      <section id="data">
+        <div class="flex-between">
+          <h2><span class="icon">💾</span>Data Sales (Drama / Film / Song / Cartoon)</h2>
+          <span class="badge"><span>💾</span><span id="dataSalesCount">0</span> bills</span>
+        </div>
+        <form id="dataSaleForm">
+          <label>
+            Date
+            <input type="date" id="dataSaleDate" required />
+          </label>
+          <label>
+            Customer
+            <select id="dataSaleCustomer">
+              <option value="">-- Select / Walk-in --</option>
+            </select>
+          </label>
+          <label>
+            Data Detail
+            <input type="text" id="dataSaleTitle" placeholder="ex: 2 Films + 3 Dramas / Full USB 64GB" required />
+          </label>
+          <label>
+            Amount (Total)
+            <input type="number" id="dataSaleAmount" min="0" step="1" required />
+          </label>
+          <label>
+            Payment Type
+            <select id="dataSalePayment">
+              <option value="cash">Cash</option>
+              <option value="udhaar">Udhaar</option>
+              <option value="online">Online</option>
+            </select>
+          </label>
+          <label>
+            Notes
+            <textarea id="dataSaleNotes" placeholder="Folder name, USB size, extra detail"></textarea>
+          </label>
+          <button type="submit" class="btn-primary">+ Add Data Sale</button>
+        </form>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Detail</th>
+                <th>Amount</th>
+                <th>Pay Type</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="dataSalesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Expenses -->
+      <section id="expenses">
+        <div class="flex-between">
+          <h2><span class="icon">📒</span>Expenses (Kharche)</h2>
+          <span class="badge"><span>💵</span><span id="expensesCount">0</span> items</span>
+        </div>
+        <form id="expenseForm">
+          <label>
+            Date
+            <input type="date" id="expDate" required />
+          </label>
+          <label>
+            Category (Rent, Bill, etc)
+            <input type="text" id="expCategory" required />
+          </label>
+          <label>
+            Amount
+            <input type="number" id="expAmount" min="0" step="1" required />
+          </label>
+          <label>
+            Notes
+            <textarea id="expNotes"></textarea>
+          </label>
+          <button type="submit" class="btn-primary">+ Add Expense</button>
+        </form>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="expensesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tasks / Reminders -->
+      <section id="tasks">
+        <div class="flex-between">
+          <h2><span class="icon">✅</span>Tasks / Reminders</h2>
+          <span class="badge"><span>⏰</span><span id="tasksCount">0</span> tasks</span>
+        </div>
+        <p class="small">Yahan par jo kaam yaad rakhna ho (jaise "falana customer ka balance leni hai", "SIM register karni hai", "online order check karna hai") uska time ke sath record bana sakte ho. Waqt aa kar software open hoga to upar alert aayega.</p>
+        <form id="taskForm">
+          <label>
+            Task Title
+            <input type="text" id="taskTitle" placeholder="ex: Customer ko phone dena, bill jama karna" required />
+          </label>
+          <label>
+            Date
+            <input type="date" id="taskDate" required />
+          </label>
+          <label>
+            Time
+            <input type="time" id="taskTime" />
+          </label>
+          <label>
+            Notes / Details
+            <textarea id="taskNotes" placeholder="thori tafseel, number, amount, etc"></textarea>
+          </label>
+          <button type="submit" class="btn-primary">+ Add Task</button>
+        </form>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tasksTableBody"></tbody>
+          </table>
+        </div>
+        <p class="small"><strong>Note:</strong> Reminder sirf tab popup hoga jab ye page browser me open hoga. Browser band ho to system background me reminder nahi bhej sakta.</p>
+      </section>
+
+      <!-- Settings / Backup -->
+      <section id="settings">
+        <h2><span class="icon">⚙️</span>Settings / Backup</h2>
+
+        <div class="card" style="margin-bottom:0.75rem;">
+          <div class="card-title">Login PIN (Qadri Shop Manager)</div>
+          <form id="pinForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.5rem;margin-top:0.5rem;">
+            <label>
+              Current PIN
+              <input type="password" id="pinCurrent" placeholder="1122" />
+            </label>
+            <label>
+              New PIN
+              <input type="password" id="pinNew" placeholder="New PIN" />
+            </label>
+            <button type="submit" class="btn-primary" style="align-self:flex-end;">Update PIN</button>
+          </form>
+          <p class="small">Default PIN: <strong>1122</strong>. Yaad rakhna, bhool gaye to reset sirf code change se hoga.</p>
+        </div>
+
+        <div class="card" style="margin-bottom:0.75rem;">
+          <div class="card-title">Local Storage Info</div>
+          <p class="small">
+            Ye software sirf is browser me, is computer par kaam karega. Sara data aapke browser ki
+            <strong>localStorage</strong> me save hota hai.
+          </p>
+          <ul class="small">
+            <li>Browser change karne se ya kisi aur PC pe open karne se data nahi aayega.</li>
+            <li>Browser ka cache / data clear karne se sab record delete ho jayenge.</li>
+            <li>Is liye neeche wale export option se time time par backup save kar len.</li>
+          </ul>
+        </div>
+
+        <div class="flex-between">
+          <div>
+            <h3 style="margin:0 0 0.25rem;font-size:1rem;">Backup (Export JSON)</h3>
+            <p class="small">Niche button se JSON file download ho jayegi, jisme sara data hoga.</p>
+          </div>
+          <button id="btnExport" class="btn-outline">⬇️ Export Data</button>
+        </div>
+
+        <hr style="margin:0.75rem 0; border:none; border-top:1px solid rgba(55,65,81,0.9);" />
+
+        <div class="flex-between">
+          <div>
+            <h3 style="margin:0 0 0.25rem;font-size:1rem;">Restore (Import JSON)</h3>
+            <p class="small">Pehle se saved backup file yahan se wapas load kar sakte hain.</p>
+          </div>
+          <div>
+            <input type="file" id="importFile" accept="application/json" />
+            <button id="btnImport" class="btn-outline">⬆️ Import</button>
+          </div>
+        </div>
+
+        <hr style="margin:0.75rem 0; border:none; border-top:1px solid rgba(55,65,81,0.9);" />
+
+        <div class="flex-between">
+          <div>
+            <h3 style="margin:0 0 0.25rem;font-size:1rem; color:#fecaca;">Danger Zone</h3>
+            <p class="small">Yahan se pura data clear ho jayega. Sirf tab use karein jab backup le liya ho.</p>
+          </div>
+          <button id="btnClearAll" class="btn-danger">🗑 Clear ALL Data</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'qadriShopManagerData_v1';
+    const LOGIN_KEY = 'qadriShopManagerPin_v1';
+
+    let db = {
+      customers: [],
+      products: [],
+      sales: [],
+      expenses: [],
+      tasks: []
+    };
+
+    function getSavedPin() {
+      const p = localStorage.getItem(LOGIN_KEY);
+      if (!p || !p.length) return '1122';
+      return p;
+    }
+
+    function loadDB() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            db = Object.assign(db, parsed);
+          }
+        }
+      } catch (e) {
+        console.error('Error loading DB', e);
+      }
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        refreshUI();
+      } catch (e) {
+        alert('Error saving data (storage full?)');
+        console.error(e);
+      }
+    }
+
+    function generateId(prefix) {
+      return prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    }
+
+    function formatMoney(v) {
+      if (!v || isNaN(v)) return '0';
+      return Number(v).toLocaleString('en-PK', { style: 'currency', currency: 'PKR' });
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function refreshCustomers() {
+      const body = document.getElementById('customersTableBody');
+      body.innerHTML = '';
+      db.customers.forEach((c, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${c.name || ''}</td>
+          <td>${c.phone || ''}</td>
+          <td>${c.address || ''}</td>
+          <td>${c.notes || ''}</td>
+          <td><button class="btn-danger" data-del-type="customer" data-id="${c.id}">Delete</button></td>
+        `;
+        body.appendChild(tr);
+      });
+      document.getElementById('customersCount').textContent = db.customers.length;
+
+      const sel1 = document.getElementById('saleCustomer');
+      const sel2 = document.getElementById('dataSaleCustomer');
+      const current1 = sel1.value;
+      const current2 = sel2.value;
+      sel1.innerHTML = '<option value="">-- Select / Walk-in --</option>';
+      sel2.innerHTML = '<option value="">-- Select / Walk-in --</option>';
+      db.customers.forEach(c => {
+        const opt1 = document.createElement('option');
+        opt1.value = c.id;
+        opt1.textContent = c.name;
+        sel1.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = c.id;
+        opt2.textContent = c.name;
+        sel2.appendChild(opt2);
+      });
+      if (current1) sel1.value = current1;
+      if (current2) sel2.value = current2;
+    }
+
+    function categoryLabel(cat) {
+      if (!cat) return '';
+      const map = {
+        mobile: 'Mobile',
+        handsfree: 'Handsfree',
+        charger: 'Charger',
+        cable: 'Data Cable',
+        cover: 'Back Cover',
+        glass: 'Glass Protector',
+        battery: 'Battery',
+        bluetooth: 'Bluetooth / Earbuds',
+        card: 'Memory Card',
+        speaker: 'Speaker',
+        powerbank: 'Power Bank',
+        other: 'Accessory / Part'
+      };
+      return map[cat] || cat;
+    }
+
+    function refreshProducts() {
+      const body = document.getElementById('productsTableBody');
+      body.innerHTML = '';
+      db.products.forEach((p, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${p.name || ''}</td>
+          <td>${p.brand || ''}</td>
+          <td>${categoryLabel(p.category)}</td>
+          <td>${p.imei || ''}</td>
+          <td>${formatMoney(p.buyPrice)}</td>
+          <td>${formatMoney(p.sellPrice)}</td>
+          <td>${p.qty || 0}</td>
+          <td>${p.notes || ''}</td>
+          <td><button class="btn-danger" data-del-type="product" data-id="${p.id}">Delete</button></td>
+        `;
+        body.appendChild(tr);
+      });
+      document.getElementById('productsCount').textContent = db.products.length;
+
+      const sel = document.getElementById('saleProduct');
+      const current = sel.value;
+      sel.innerHTML = '<option value="">-- Select item --</option>';
+      db.products.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        const label = `${categoryLabel(p.category) ? '[' + categoryLabel(p.category) + '] ' : ''}${p.name}${p.brand ? ` (${p.brand})` : ''}`;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      });
+      if (current) sel.value = current;
+    }
+
+    function refreshSales() {
+      const body = document.getElementById('salesTableBody');
+      body.innerHTML = '';
+      const nonDataSales = db.sales.filter(s => s.type !== 'data');
+      nonDataSales.forEach((s, i) => {
+        const cust = db.customers.find(c => c.id === s.customerId);
+        const prod = db.products.find(p => p.id === s.productId);
+        const total = (s.price || 0) * (s.qty || 1);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${s.date || ''}</td>
+          <td>${cust ? cust.name : (s.customerName || '')}</td>
+          <td>${prod ? prod.name : (s.productName || '')}</td>
+          <td>${s.qty || 0}</td>
+          <td>${formatMoney(total)}</td>
+          <td>${s.paymentType || ''}</td>
+          <td>${s.type || ''}</td>
+          <td>${s.notes || ''}</td>
+          <td><button class="btn-danger" data-del-type="sale" data-id="${s.id}">Delete</button></td>
+        `;
+        body.appendChild(tr);
+      });
+      document.getElementById('salesCount').textContent = nonDataSales.length;
+    }
+
+    function refreshDataSales() {
+      const body = document.getElementById('dataSalesTableBody');
+      body.innerHTML = '';
+      const dataSales = db.sales.filter(s => s.type === 'data');
+      dataSales.forEach((s, i) => {
+        const cust = db.customers.find(c => c.id === s.customerId);
+        const total = (s.price || 0) * (s.qty || 1);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${s.date || ''}</td>
+          <td>${cust ? cust.name : (s.customerName || '')}</td>
+          <td>${s.productName || 'Data Sale'}</td>
+          <td>${formatMoney(total)}</td>
+          <td>${s.paymentType || ''}</td>
+          <td>${s.notes || ''}</td>
+          <td><button class="btn-danger" data-del-type="sale" data-id="${s.id}">Delete</button></td>
+        `;
+        body.appendChild(tr);
+      });
+      document.getElementById('dataSalesCount').textContent = dataSales.length;
+    }
+
+    function refreshExpenses() {
+      const body = document.getElementById('expensesTableBody');
+      body.innerHTML = '';
+      db.expenses.forEach((e, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${e.date || ''}</td>
+          <td>${e.category || ''}</td>
+          <td>${formatMoney(e.amount)}</td>
+          <td>${e.notes || ''}</td>
+          <td><button class="btn-danger" data-del-type="expense" data-id="${e.id}">Delete</button></td>
+        `;
+        body.appendChild(tr);
+      });
+      document.getElementById('expensesCount').textContent = db.expenses.length;
+    }
+
+    function refreshTasks() {
+      const body = document.getElementById('tasksTableBody');
+      body.innerHTML = '';
+      db.tasks.forEach((t, i) => {
+        const statusText = t.done ? 'Done' : (isTaskOverdue(t) ? 'Overdue' : 'Pending');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${t.title || ''}</td>
+          <td>${t.date || ''}</td>
+          <td>${t.time || ''}</td>
+          <td>${statusText}</td>
+          <td>${t.notes || ''}</td>
+          <td>
+            ${t.done ? '' : `<button class="btn-outline" data-done-id="${t.id}">Mark Done</button>`}
+            <button class="btn-danger" data-del-type="task" data-id="${t.id}">Delete</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+      document.getElementById('tasksCount').textContent = db.tasks.length;
+    }
+
+    function refreshDashboard() {
+      const today = todayISO();
+      let todayAmount = 0;
+      let todayCount = 0;
+      let totalSales = 0;
+      let totalSalesCount = db.sales.length;
+      let dataSalesTotal = 0;
+      let dataSalesCount = 0;
+
+      db.sales.forEach(s => {
+        const total = (s.price || 0) * (s.qty || 1);
+        totalSales += total;
+        if (s.date === today) {
+          todayAmount += total;
+          todayCount++;
+        }
+        if (s.type === 'data') {
+          dataSalesTotal += total;
+          dataSalesCount++;
+        }
+      });
+
+      let totalExp = 0;
+      db.expenses.forEach(e => {
+        totalExp += (e.amount || 0);
+      });
+
+      document.getElementById('todaySalesAmount').textContent = formatMoney(todayAmount);
+      document.getElementById('todaySalesCount').textContent = `${todayCount} bills`;
+      document.getElementById('totalSalesAmount').textContent = formatMoney(totalSales);
+      document.getElementById('totalSalesCount').textContent = `${totalSalesCount} bills`;
+      document.getElementById('totalExpensesAmount').textContent = formatMoney(totalExp);
+      document.getElementById('totalExpensesCount').textContent = `${db.expenses.length} items`;
+      document.getElementById('approxProfit').textContent = formatMoney(totalSales - totalExp);
+      document.getElementById('totalDataSalesAmount').textContent = formatMoney(dataSalesTotal);
+      document.getElementById('totalDataSalesCount').textContent = `${dataSalesCount} bills`;
+
+      const body = document.getElementById('latestSalesBody');
+      body.innerHTML = '';
+      const lastSales = [...db.sales].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
+      lastSales.forEach(s => {
+        const cust = db.customers.find(c => c.id === s.customerId);
+        const prod = db.products.find(p => p.id === s.productId);
+        const total = (s.price || 0) * (s.qty || 1);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${s.id.split('_')[2] || ''}</td>
+          <td>${cust ? cust.name : (s.customerName || '')}</td>
+          <td>${prod ? prod.name : (s.productName || '')}</td>
+          <td>${s.date || ''}</td>
+          <td>${formatMoney(total)}</td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function refreshUI() {
+      refreshCustomers();
+      refreshProducts();
+      refreshSales();
+      refreshDataSales();
+      refreshExpenses();
+      refreshTasks();
+      refreshDashboard();
+    }
+
+    function isTaskOverdue(task) {
+      if (!task.date) return false;
+      const dateStr = task.date;
+      const timeStr = task.time || '00:00';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const [hh, mm] = timeStr.split(':').map(x => Number(x || 0));
+      const taskDate = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0);
+      return Date.now() > taskDate.getTime();
+    }
+
+    function checkDueTasks() {
+      const now = Date.now();
+      let dueTitles = [];
+      db.tasks.forEach(t => {
+        if (t.done || t.alerted) return;
+        if (!t.date) return;
+        const dateStr = t.date;
+        const timeStr = t.time || '00:00';
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const [hh, mm] = timeStr.split(':').map(x => Number(x || 0));
+        const taskDate = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0);
+        if (now >= taskDate.getTime()) {
+          dueTitles.push(t.title || 'Task');
+          t.alerted = true;
+        }
+      });
+      if (dueTitles.length) {
+        alert('Reminder:\n' + dueTitles.map((t, i) => `${i + 1}. ${t}`).join('\n'));
+        saveDB();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDB();
+      refreshUI();
+
+      const saleDateInput = document.getElementById('saleDate');
+      const expDateInput = document.getElementById('expDate');
+      const taskDateInput = document.getElementById('taskDate');
+      const dataDateInput = document.getElementById('dataSaleDate');
+      const today = todayISO();
+      if (saleDateInput) saleDateInput.value = today;
+      if (expDateInput) expDateInput.value = today;
+      if (taskDateInput) taskDateInput.value = today;
+      if (dataDateInput) dataDateInput.value = today;
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const target = btn.getAttribute('data-target');
+          document.querySelectorAll('main section').forEach(sec => {
+            sec.classList.toggle('active', sec.id === target);
+          });
+        });
+      });
+
+      document.getElementById('customerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('custName').value.trim();
+        if (!name) return alert('Name required');
+        const cust = {
+          id: generateId('cust'),
+          name,
+          phone: document.getElementById('custPhone').value.trim(),
+          address: document.getElementById('custAddress').value.trim(),
+          notes: document.getElementById('custNotes').value.trim()
+        };
+        db.customers.push(cust);
+        e.target.reset();
+        saveDB();
+      });
+
+      document.getElementById('productForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('prodName').value.trim();
+        if (!name) return alert('Model / Item name required');
+        const prod = {
+          id: generateId('prod'),
+          name,
+          brand: document.getElementById('prodBrand').value.trim(),
+          category: document.getElementById('prodCategory').value,
+          imei: document.getElementById('prodImei').value.trim(),
+          buyPrice: Number(document.getElementById('prodBuy').value) || 0,
+          sellPrice: Number(document.getElementById('prodSell').value) || 0,
+          qty: Number(document.getElementById('prodQty').value) || 0,
+          notes: document.getElementById('prodNotes').value.trim()
+        };
+        db.products.push(prod);
+        e.target.reset();
+        saveDB();
+      });
+
+      document.getElementById('saleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('saleDate').value;
+        if (!date) return alert('Date required');
+        const qty = Number(document.getElementById('saleQty').value) || 1;
+        const price = Number(document.getElementById('salePrice').value) || 0;
+        if (!price) return alert('Price required');
+        const custId = document.getElementById('saleCustomer').value;
+        const prodId = document.getElementById('saleProduct').value;
+        const saleType = document.getElementById('saleType').value || 'mobile';
+        const sale = {
+          id: generateId('sale'),
+          date,
+          qty,
+          price,
+          paymentType: document.getElementById('salePayment').value,
+          type: saleType,
+          notes: document.getElementById('saleNotes').value.trim(),
+          customerId: custId || null,
+          productId: prodId || null,
+          customerName: '',
+          productName: '',
+          createdAt: Date.now()
+        };
+        if (!custId) {
+          sale.customerName = 'Walk-in';
+        }
+        if (!prodId) {
+          sale.productName = 'Custom item';
+        }
+        const prod = db.products.find(p => p.id === prodId);
+        if (prod) {
+          prod.qty = (prod.qty || 0) - qty;
+          if (prod.qty < 0) prod.qty = 0;
+        }
+        db.sales.push(sale);
+        document.getElementById('saleNotes').value = '';
+        saveDB();
+      });
+
+      document.getElementById('dataSaleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('dataSaleDate').value;
+        const title = document.getElementById('dataSaleTitle').value.trim();
+        const amount = Number(document.getElementById('dataSaleAmount').value) || 0;
+        if (!date || !title || !amount) return alert('Date, detail aur amount zaroori hain');
+        const custId = document.getElementById('dataSaleCustomer').value;
+        const sale = {
+          id: generateId('sale'),
+          date,
+          qty: 1,
+          price: amount,
+          paymentType: document.getElementById('dataSalePayment').value,
+          type: 'data',
+          notes: document.getElementById('dataSaleNotes').value.trim(),
+          customerId: custId || null,
+          productId: null,
+          customerName: '',
+          productName: title,
+          createdAt: Date.now()
+        };
+        if (!custId) {
+          sale.customerName = 'Walk-in';
+        }
+        db.sales.push(sale);
+        document.getElementById('dataSaleNotes').value = '';
+        document.getElementById('dataSaleTitle').value = '';
+        document.getElementById('dataSaleAmount').value = '';
+        saveDB();
+      });
+
+      document.getElementById('expenseForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('expDate').value;
+        const cat = document.getElementById('expCategory').value.trim();
+        const amount = Number(document.getElementById('expAmount').value) || 0;
+        if (!date || !cat || !amount) return alert('Date, category, amount required');
+        const exp = {
+          id: generateId('exp'),
+          date,
+          category: cat,
+          amount,
+          notes: document.getElementById('expNotes').value.trim()
+        };
+        db.expenses.push(exp);
+        document.getElementById('expNotes').value = '';
+        saveDB();
+      });
+
+      document.getElementById('taskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('taskTitle').value.trim();
+        const date = document.getElementById('taskDate').value;
+        const time = document.getElementById('taskTime').value;
+        if (!title || !date) return alert('Task title aur date zaroori hai');
+        const task = {
+          id: generateId('task'),
+          title,
+          date,
+          time,
+          notes: document.getElementById('taskNotes').value.trim(),
+          done: false,
+          alerted: false,
+          createdAt: Date.now()
+        };
+        db.tasks.push(task);
+        document.getElementById('taskNotes').value = '';
+        document.getElementById('taskTitle').value = '';
+        document.getElementById('taskTime').value = '';
+        saveDB();
+      });
+
+      document.body.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+
+        const doneId = btn.getAttribute('data-done-id');
+        if (doneId) {
+          const t = db.tasks.find(x => x.id === doneId);
+          if (t) {
+            t.done = true;
+            t.alerted = true;
+            saveDB();
+          }
+          return;
+        }
+
+        const type = btn.getAttribute('data-del-type');
+        const id = btn.getAttribute('data-id');
+        if (!type || !id) return;
+        if (!confirm('Delete this record?')) return;
+        if (type === 'customer') {
+          db.customers = db.customers.filter(c => c.id !== id);
+        } else if (type === 'product') {
+          db.products = db.products.filter(p => p.id !== id);
+        } else if (type === 'sale') {
+          db.sales = db.sales.filter(s => s.id !== id);
+        } else if (type === 'expense') {
+          db.expenses = db.expenses.filter(x => x.id !== id);
+        } else if (type === 'task') {
+          db.tasks = db.tasks.filter(t => t.id !== id);
+        }
+        saveDB();
+      });
+
+      document.getElementById('btnExport').addEventListener('click', () => {
+        const dataStr = JSON.stringify(db, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'qadri_shop_manager_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('btnImport').addEventListener('click', () => {
+        const input = document.getElementById('importFile');
+        if (!input.files || !input.files[0]) {
+          return alert('Pehle JSON file select karein');
+        }
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (!imported || typeof imported !== 'object') throw new Error('Invalid JSON');
+            if (!confirm('Import karne se purana data overwrite ho sakta hai. Continue?')) return;
+            db = Object.assign({ customers: [], products: [], sales: [], expenses: [], tasks: [] }, imported);
+            saveDB();
+            alert('Import complete');
+          } catch (err) {
+            alert('File sahi JSON backup nahi hai');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        if (!confirm('Pura data delete ho jayega. Pakka?')) return;
+        db = { customers: [], products: [], sales: [], expenses: [], tasks: [] };
+        saveDB();
+        alert('All data cleared');
+      });
+
+      const loginForm = document.getElementById('loginForm');
+      const loginOverlay = document.getElementById('loginOverlay');
+      const loginError = document.getElementById('loginError');
+      const loginPinInput = document.getElementById('loginPin');
+
+      if (loginPinInput) loginPinInput.focus();
+
+      if (loginForm && loginOverlay) {
+        loginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const pinInput = loginPinInput.value.trim();
+          if (pinInput === getSavedPin()) {
+            loginError.textContent = '';
+            loginOverlay.style.opacity = '0';
+            setTimeout(() => {
+              loginOverlay.style.display = 'none';
+            }, 200);
+          } else {
+            loginError.textContent = 'Galat PIN. Dobara koshish karein.';
+            loginPinInput.select();
+          }
+        });
+      }
+
+      const pinForm = document.getElementById('pinForm');
+      if (pinForm) {
+        pinForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const cur = document.getElementById('pinCurrent').value.trim();
+          const next = document.getElementById('pinNew').value.trim();
+          if (cur !== getSavedPin()) {
+            alert('Current PIN galat hai.');
+            return;
+          }
+          if (!next || next.length < 3) {
+            alert('Naya PIN kam az kam 3 digit ka rakhein.');
+            return;
+          }
+          localStorage.setItem(LOGIN_KEY, next);
+          document.getElementById('pinCurrent').value = '';
+          document.getElementById('pinNew').value = '';
+          alert('PIN update ho gaya. Next login me naya PIN lagega.');
+        });
+      }
+
+      setInterval(checkDueTasks, 60 * 1000);
+      checkDueTasks();
+    });
+  </script>
+</body>
+</html>
